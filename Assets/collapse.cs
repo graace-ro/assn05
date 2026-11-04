@@ -3,16 +3,17 @@ using UnityEngine;
 
 public class collapse : MonoBehaviour
 {
-    float collapseSpeed = 0.1F;
+    float collapseSpeed = .1F;
     Boolean on;
-    double minimumScale = 0;
+    float minimumScale = 0f;
     float maximumScale;
     float interpValue;
-    double currentScale;
-    double initialXScale;
-    double initialZScale;
-    double bladeLocalX;
-    double bladeLocalZ;
+    float currentScale;
+    float initialXScale;
+    float initialZScale;
+    float bladeLocalX;
+    float bladeLocalZ;
+    public GameObject blade;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -22,6 +23,8 @@ public class collapse : MonoBehaviour
         initialZScale = transform.localScale.z;
         maximumScale = transform.localScale.y;
         currentScale = maximumScale;
+        bladeLocalX = initialXScale;
+        bladeLocalZ = initialZScale;
         interpValue = maximumScale / collapseSpeed;
         on = true;
     }
@@ -31,7 +34,23 @@ public class collapse : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Space))
         {
-            interpValue = on ? -Mathf.Abs(interpValue) : Mathf.Abs(interpValue);
+            on = !on;
+            interpValue = on ? Mathf.Abs(interpValue) : -Mathf.Abs(interpValue);
+        }
+
+        float oldScale = currentScale;
+
+        currentScale += interpValue * Time.deltaTime;
+        currentScale = Mathf.Clamp(currentScale, minimumScale, maximumScale);
+        transform.localScale = new Vector3(bladeLocalX, currentScale, bladeLocalZ);
+
+        if (on && !blade.activeSelf)
+        {
+            blade.SetActive(true);
+        }
+        else if(!on && blade.activeSelf && currentScale<=minimumScale)
+        {
+            blade.SetActive(false);
         }
     }
 }
