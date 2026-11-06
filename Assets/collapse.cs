@@ -15,6 +15,8 @@ public class collapse : MonoBehaviour
     float bladeLocalZ;
     public GameObject blade;
 
+    [SerializeField] private AudioClip saberSound;
+    private AudioSource audioSource;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -27,6 +29,7 @@ public class collapse : MonoBehaviour
         bladeLocalZ = initialZScale;
         interpValue = maximumScale / collapseSpeed;
         on = true;
+        audioSource = GetComponent<AudioSource>();
     }
 
     // Update is called once per frame
@@ -34,8 +37,7 @@ public class collapse : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Space))
         {
-            on = !on;
-            interpValue = on ? Mathf.Abs(interpValue) : -Mathf.Abs(interpValue);
+            PerformAction();
         }
 
         float oldScale = currentScale;
@@ -51,6 +53,19 @@ public class collapse : MonoBehaviour
         else if(!on && blade.activeSelf && currentScale<=minimumScale)
         {
             blade.SetActive(false);
+        }
+
+        
+    }
+
+    void PerformAction()
+    {
+        on = !on;
+        interpValue = on ? Mathf.Abs(interpValue) : -Mathf.Abs(interpValue);
+
+        if (saberSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(saberSound);
         }
     }
 }
